@@ -6,11 +6,22 @@ Run **one FastMCP server** (`codebase/labs/integrate/fastmcp_intro/server.py`) a
 
 ## Step 0 — Install the MCP Lab Environment (Run Once)
 
-From the repository root:
+Choose **either `uv` or `pip`** from the repository root:
+
+**Option A — `uv`:**
 
 ```bash
 cd codebase/labs/integrate/fastmcp_intro
 uv sync
+```
+
+**Option B — `pip` + `venv`** *(skip if you already created the root `.venv` in [Page 2](02-Local-Agent-Demos-1-and-2))*:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install "fastmcp==4.2.6" "httpx>=0.28,<1" "tenacity>=9,<10" "boto3>=1.43,<2" "pytest>=8,<10"
 ```
 
 ---
@@ -21,7 +32,12 @@ No database, no AWS account, and no API keys required:
 
 ```bash
 cd codebase/labs/integrate/fastmcp_intro
+
+# With uv:
 uv run --offline python demo.py
+
+# Or with pip (root .venv active):
+python demo.py
 ```
 
 | Check | Analyst A (`type_a`) | Analyst B (`type_b`) | Why It Matters |
@@ -42,6 +58,10 @@ Ensure **[1 · Local Meridian Setup](01-Local-Meridian-Setup)** is running (`htt
 cd codebase
 set -a && source .env && set +a
 make mcp-live
+
+# Or run directly inside codebase/labs/integrate/fastmcp_intro:
+uv run --offline python demo.py --write-demo --dispute 29   # uv
+../../../../.venv/bin/python demo.py --write-demo --dispute 29  # pip (.venv)
 ```
 
 Injects two deliberate faults around `create_ticket` on Dispute `29`:
@@ -76,11 +96,15 @@ Workspace-root `.mcp.json` pre-configures **`meridianAnalystA`** (`--analyst a -
 
 Drive the **exact same `server.py`** from your own Python agent host (`chat_ui.py`) with collapsible tool-call cards and a live **Analyst A / Analyst B** RBAC toggle.
 
-Install `gradio` once into the root `.venv` from **[2 · Local Demos 1 & 2](02-Local-Agent-Demos-1-and-2)**:
+Install `gradio` (and `openai-agents[litellm]` if not already installed) into the root `.venv`:
 
 ```bash
+# With pip:
 source .venv/bin/activate
-pip install gradio
+pip install "openai-agents[litellm]" gradio
+
+# Or with uv:
+uv pip install --python .venv/bin/python "openai-agents[litellm]" gradio
 ```
 
 ### Option A — `$0` Offline Mock Mode (No AWS or API Keys)
